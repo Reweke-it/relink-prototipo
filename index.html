@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Prototipo ReLink — MyReweke</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+<style>
+  body { background: var(--soft); }
+  .proto-bar { position: sticky; top: 0; z-index: 50; background: #0E1B2C; color: #fff; padding: 10px 14px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .proto-bar b { margin-right: 8px; } .proto-bar button { background: #22344d; color: #fff; border: 0; border-radius: 8px; padding: 7px 9px; font: 600 12px var(--font); cursor: pointer; height: auto; }
+  .proto-bar button.on { background: var(--mint); color: #0E1B2C; } .proto-bar .sep { width: 1px; height: 22px; background: #3a4d68; margin: 0 4px; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 20px 60px; }
+  .screen { display: none; } .screen.on { display: block; }
+  .who { font-size: 12px; font-weight: 700; color: var(--brand-700); background: var(--brand-50); border-radius: 6px; padding: 3px 9px; display: inline-block; margin-bottom: 10px; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; background:#eef1f4; color:#4a5563; white-space: nowrap; } .pill.ok { background:#e3f5ee; color:#11795a; } .pill.warn { background:#fff1d6; color:#8a5a00; } .pill.bad { background:#fde4e4; color:#a32121; } .pill.info { background:#e6f0ff; color:#1f4fa3; }
+  .kp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+  .kp div { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; } .kp small { color: var(--muted); font-weight: 600; font-size: 12px; display: block; } .kp b { font-size: 21px; font-weight: 650; display: block; margin-top: 3px; } .kp span { font-size: 12px; color: var(--muted); }
+  .kp .bad b { color: #a32121; }
+  table.t { width: 100%; border-collapse: collapse; background: #fff; } .t th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line-strong); padding: 8px 10px; white-space: nowrap; background: #fafbfc; }
+  .t td { padding: 9px 10px; border-bottom: 1px solid var(--line); font-size: 13.5px; vertical-align: top; } .t .num { text-align: right; white-space: nowrap; } .t tr.sub td { background: var(--soft); font-size: 13px; } .t tr.sub td:first-child { padding-left: 28px; } .t tr.tot td { font-weight: 700; border-top: 1px solid var(--line-strong); }
+  .t small { color: var(--muted); display: block; } .t tr.click { cursor: pointer; } .t tr.click:hover td { background: var(--brand-50); }
+  .boxt { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: end; } .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: end; }
+  .tabs2 { display: flex; gap: 4px; border-bottom: 1px solid var(--line-strong); margin-bottom: 14px; flex-wrap: wrap; } .tabs2 a { padding: 9px 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; text-decoration: none; font-size: 14px; cursor: pointer; } .tabs2 a.on { color: var(--brand-700); border-color: var(--brand-700); }
+  .diff { color: #a32121; font-weight: 600; } .plus { color: #11795a; font-weight: 600; }
+  .rule { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; }
+  .rule b { font-size: 14.5px; } .rule .small { color: var(--muted); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+  .open-q { background: #fffbea; border: 1px solid #f0dc8a; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; } .open-q b { display: block; margin-bottom: 4px; }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; } .steps span { font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: #eef1f4; color: #4a5563; } .steps span.done { background: #e3f5ee; color: #11795a; } .steps span.cur { background: var(--brand-700); color: #fff; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(14, 27, 44, .55); display: none; place-items: center; z-index: 100; } .modal-bg.on { display: grid; }
+  .modal { background: #fff; border-radius: 14px; padding: 22px; max-width: 640px; width: 94%; box-shadow: var(--shadow-lg); max-height: 92vh; overflow: auto; display: flex; flex-direction: column; gap: 12px; } .modal h2 { margin: 0; }
+  @media (max-width: 1000px) { .kp { grid-template-columns: repeat(2, 1fr); } .two, .grid3, .grid4 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="proto-bar"><b>Prototipo · MyReweke ReLink</b>
+  <button data-s="s1" class="on">1 · Cruscotto</button>
+  <button data-s="s2">2 · Commesse</button>
+  <button data-s="s3">3 · Commessa e listini</button>
+  <span class="sep"></span>
+  <button data-s="s4">4 · Spedizioni</button>
+  <button data-s="s5">5 · Riscontro corrieri</button>
+  <button data-s="s6">6 · Eccezioni</button>
+  <button data-s="s7">7 · Regole automatiche</button>
+  <span class="sep"></span>
+  <button data-s="s8">8 · Chiusura del mese</button>
+  <button data-s="s9">9 · Impostazioni</button>
+</div>
+<div class="wrap">
+
+<div class="open-q"><b>Prototipo con dati inventati. Da confermare prima dello sviluppo:</b>
+  struttura reale dei listini (scaglioni, zone, supplementi, divisore volumetrico) e campi della piattaforma spedizioni (Riccardo con Marco) · corrieri con API o solo file · tolleranze e chi paga la differenza di peso (Maurizio, Ada, Roberto).</div>
+
+<!-- 1. CRUSCOTTO -->
+<section class="screen on" id="s1">
+  <span class="who">Riccardo · Head ReLink</span>
+  <div class="page-head"><div><h1>ReLink</h1><p>Novembre 2026 · spedizioni lette ogni notte dalla piattaforma spedizioni, riscontrate con i dati dei corrieri.</p></div>
+    <div class="row"><select><option>Novembre 2026</option><option>Ottobre 2026</option></select></div></div>
+  <div class="kp">
+    <div><small>Spedizioni</small><b>4.812</b><span>+12% su ottobre</span></div>
+    <div><small>Ricavo clienti</small><b>€ 31.240</b><span>da listino commessa</span></div>
+    <div><small>Costo corrieri</small><b>€ 24.105</b><span>riscontrato 92%</span></div>
+    <div><small>Margine</small><b>€ 7.135</b><span>22,8%</span></div>
+    <div class="bad"><small>Eccezioni aperte</small><b>143</b><span>€ 612 di differenza</span></div>
+    <div><small>Approvate in automatico</small><b>81%</b><span>con 6 regole</span></div>
+  </div>
+  <div class="two">
+    <div class="card"><h3>Margine per cliente</h3><div class="tablewrap"><table class="t"><thead><tr><th>Cliente</th><th class="num">Spedizioni</th><th class="num">Ricavo</th><th class="num">Margine</th><th class="num">%</th></tr></thead><tbody>
+      <tr><td>Cliente esempio 1 (rivenditore)<small>3 sottocommesse</small></td><td class="num">3.920</td><td class="num">€ 24.110</td><td class="num">€ 5.302</td><td class="num">22,0%</td></tr>
+      <tr><td>Cliente esempio B2B 2</td><td class="num">612</td><td class="num">€ 4.590</td><td class="num">€ 1.240</td><td class="num">27,0%</td></tr>
+      <tr><td>Cliente esempio B2B 3</td><td class="num">280</td><td class="num">€ 2.540</td><td class="num">€ 593</td><td class="num">23,3%</td></tr></tbody></table></div></div>
+    <div class="card"><h3>Per corriere</h3><div class="tablewrap"><table class="t"><thead><tr><th>Corriere</th><th class="num">Spedizioni</th><th class="num">Costo</th><th class="num">Eccezioni</th><th>Riscontro</th></tr></thead><tbody>
+      <tr><td>SDA</td><td class="num">3.105</td><td class="num">€ 15.420</td><td class="num">98</td><td><span class="pill ok">API · ieri</span></td></tr>
+      <tr><td>Poste Italiane</td><td class="num">1.402</td><td class="num">€ 7.010</td><td class="num">41</td><td><span class="pill warn">file · 5/11</span></td></tr>
+      <tr><td>Corriere esempio 3</td><td class="num">305</td><td class="num">€ 1.675</td><td class="num">4</td><td><span class="pill bad">mancante</span></td></tr></tbody></table></div>
+      <p class="note">Le viste strategiche (dove marginare, negoziazione con i corrieri, tempo speso vs margine) vanno nella Control Tower.</p></div>
+  </div>
+</section>
+
+<!-- 2. COMMESSE -->
+<section class="screen" id="s2">
+  <span class="who">Riccardo · Head ReLink</span>
+  <div class="page-head"><div><h1>Commesse</h1><p>Una commessa per cliente diretto (clienti dal CRM, mai creati qui). Le sottocommesse servono a confrontare i prezzi delle rivendite.</p></div>
+    <button class="btn" data-open="m1">+ Aggiungi commessa</button></div>
+  <div class="boxt"><table class="t"><thead><tr><th>Commessa</th><th>Cliente (dal CRM)</th><th>Validità</th><th>Listino</th><th class="num">Volume previsto / mese</th><th class="num">Spedizioni nov.</th><th>Stato</th></tr></thead><tbody>
+    <tr class="click" data-go="s3"><td><b>RL-2026-004</b></td><td>Cliente esempio 1 (rivenditore)</td><td>01/10/2026 – 30/09/2027</td><td>Base + 3 sottocommesse</td><td class="num">4.000</td><td class="num">3.920</td><td><span class="pill ok">Attiva</span></td></tr>
+    <tr class="sub"><td>RL-2026-004/A · Rivendita A</td><td colspan="2">sottocommessa commerciale</td><td>listino proprio</td><td class="num">2.200</td><td class="num">2.310</td><td></td></tr>
+    <tr class="sub"><td>RL-2026-004/B · Rivendita B</td><td colspan="2">sottocommessa commerciale</td><td>listino proprio</td><td class="num">1.200</td><td class="num">1.105</td><td></td></tr>
+    <tr class="sub"><td>RL-2026-004/C · Rivendita C</td><td colspan="2">sottocommessa commerciale</td><td>= listino base</td><td class="num">600</td><td class="num">505</td><td></td></tr>
+    <tr class="click" data-go="s3"><td><b>RL-2026-006</b></td><td>Cliente esempio B2B 2</td><td>01/11/2026 – 31/10/2027</td><td>Base</td><td class="num">700</td><td class="num">612</td><td><span class="pill ok">Attiva</span></td></tr>
+    <tr class="click" data-go="s3"><td><b>RL-2026-007</b></td><td>Cliente esempio B2B 3</td><td>dal 15/11/2026</td><td>Base</td><td class="num">400</td><td class="num">280</td><td><span class="pill info">Avviamento</span></td></tr>
+  </tbody></table></div>
+  <p class="note">Il codice della sottocommessa è quello che il cliente usa sull'etichetta per la sua rivendita: così ogni spedizione si attribuisce in automatico. Nessuna anagrafica dei sottoclienti.</p>
+</section>
+
+<!-- 3. COMMESSA -->
+<section class="screen" id="s3">
+  <span class="who">Riccardo · Head ReLink</span>
+  <div class="page-head"><div><p class="small"><a href="#" data-go="s2">Commesse</a></p><h1>RL-2026-004 · Cliente esempio 1 (rivenditore)</h1><p><span class="pill ok">Attiva</span> · 01/10/2026 – 30/09/2027 · fattura unica al cliente · responsabile Riccardo</p></div>
+    <div class="row"><button class="btn secondary">Modifica</button><button class="btn" data-open="m2">+ Aggiungi sottocommessa</button></div></div>
+  <div class="tabs2"><a class="on">Listino base</a><a>Rivendita A</a><a>Rivendita B</a><a>Rivendita C</a><a>Accordi e documenti</a><a>Andamento</a></div>
+  <div class="grid4 mb"><div class="field"><label>Corriere e servizio</label><select><option>SDA · Standard</option><option>Poste Italiane · Crono</option></select></div>
+    <div class="field"><label>Divisore volumetrico</label><input value="5000"></div><div class="field"><label>Zona</label><select><option>Italia</option><option>Isole e Calabria</option></select></div><div class="field"><label>Valido dal</label><input value="01/10/2026"></div></div>
+  <div class="boxt"><table class="t"><thead><tr><th>Scaglione di peso (kg)</th><th class="num">Prezzo al cliente</th><th class="num">Costo corriere (contratto)</th><th class="num">Margine</th></tr></thead><tbody>
+    <tr><td>0 – 3</td><td class="num">€ 5,40</td><td class="num">€ 4,20</td><td class="num">€ 1,20</td></tr>
+    <tr><td>3 – 5</td><td class="num">€ 6,20</td><td class="num">€ 4,90</td><td class="num">€ 1,30</td></tr>
+    <tr><td>5 – 10</td><td class="num">€ 7,90</td><td class="num">€ 6,30</td><td class="num">€ 1,60</td></tr>
+    <tr><td>10 – 20</td><td class="num">€ 10,50</td><td class="num">€ 8,60</td><td class="num">€ 1,90</td></tr>
+    <tr><td>oltre 20, ogni kg</td><td class="num">€ 0,45</td><td class="num">€ 0,35</td><td class="num">€ 0,10</td></tr></tbody></table></div>
+  <div class="grid3"><div class="field"><label>Supplemento contrassegno</label><input value="€ 1,50"></div><div class="field"><label>Giacenza</label><input value="€ 3,00"></div><div class="field"><label>Costo per etichetta della piattaforma</label><input value="€ 0,15"><span class="hint">Entra nel margine (da confermare)</span></div></div>
+  <p class="note">Ogni sottocommessa può avere il proprio listino (o ereditare quello base): nella scheda Andamento si confrontano i prezzi applicati nelle rivendite, per vedere sprechi e opportunità.</p>
+</section>
+
+<!-- 4. SPEDIZIONI -->
+<section class="screen" id="s4">
+  <span class="who">Roberto · Finance</span>
+  <div class="page-head"><div><h1>Spedizioni</h1><p>Lette ogni notte dalla piattaforma spedizioni: solo i dati che servono, conservati fino a 10 anni.</p></div><button class="btn secondary">Esporta Excel</button></div>
+  <div class="card mb"><div class="filters"><div class="field"><label>Periodo</label><select><option>Novembre 2026</option></select></div><div class="field"><label>Cliente</label><select><option>Tutti</option><option>Cliente esempio 1 (rivenditore)</option></select></div><div class="field"><label>Corriere</label><select><option>Tutti</option><option>SDA</option></select></div><div class="field"><label>Stato</label><select><option>Tutti</option><option>Riscontrate</option><option>Con eccezione</option><option>Senza riscontro</option></select></div><div class="field grow"><label>Cerca</label><input placeholder="tracking, ID piattaforma, commessa…"></div></div></div>
+  <div class="boxt"><div class="tablewrap"><table class="t"><thead><tr><th>Data</th><th>ID piattaforma · tracking</th><th>Cliente · commessa</th><th>Corriere</th><th class="num">Peso dich.</th><th class="num">Prezzo cliente</th><th class="num">Costo stimato</th><th class="num">Costo fatturato</th><th>Stato</th></tr></thead><tbody>
+    <tr><td>14/11</td><td>DR-884120<small>SDA 7730091245</small></td><td>Cliente esempio 1<small>RL-2026-004/A</small></td><td>SDA</td><td class="num">2,0 kg</td><td class="num">€ 5,40</td><td class="num">€ 4,20</td><td class="num">€ 4,20</td><td><span class="pill ok">Riscontrata</span></td></tr>
+    <tr><td>14/11</td><td>DR-884121<small>SDA 7730091246</small></td><td>Cliente esempio 1<small>RL-2026-004/A</small></td><td>SDA</td><td class="num">2,0 kg</td><td class="num">€ 5,40</td><td class="num">€ 4,20</td><td class="num diff">€ 6,30</td><td><span class="pill bad">Eccezione</span></td></tr>
+    <tr><td>14/11</td><td>DR-884122<small>PI 3UW1042288</small></td><td>Cliente esempio 2<small>RL-2026-006</small></td><td>Poste</td><td class="num">4,5 kg</td><td class="num">€ 6,90</td><td class="num">€ 5,10</td><td class="num">€ 5,15</td><td><span class="pill ok">Auto · regola 1</span></td></tr>
+    <tr><td>15/11</td><td>DR-884305<small>—</small></td><td>Cliente esempio 3<small>RL-2026-007</small></td><td>Corriere 3</td><td class="num">1,2 kg</td><td class="num">€ 5,90</td><td class="num">€ 4,60</td><td class="num">—</td><td><span class="pill warn">Senza riscontro</span></td></tr>
+  </tbody></table></div></div>
+  <p class="note">Ogni riga porta sempre: ID cliente del CRM, codici della piattaforma, codici e tracking del corriere, commessa/sottocommessa. Nessun dato del destinatario finale oltre a CAP e provincia (da confermare con la valutazione privacy).</p>
+</section>
+
+<!-- 5. RISCONTRO CORRIERI -->
+<section class="screen" id="s5">
+  <span class="who">Roberto · Finance</span>
+  <div class="page-head"><div><h1>Riscontro corrieri</h1><p>Quanto il corriere fattura davvero: letto via API quando disponibile, altrimenti dal file mensile.</p></div><button class="btn" data-open="m3">+ Carica file del corriere</button></div>
+  <div class="boxt"><table class="t"><thead><tr><th>Corriere</th><th>Fonte</th><th>Periodo</th><th class="num">Righe</th><th class="num">Abbinate</th><th class="num">Solo dal corriere</th><th class="num">Solo dalla piattaforma</th><th>Stato</th></tr></thead><tbody>
+    <tr><td>SDA</td><td>API (ogni notte)</td><td>Novembre 2026</td><td class="num">3.105</td><td class="num">3.098</td><td class="num">7</td><td class="num">0</td><td><span class="pill ok">Aggiornato ieri</span></td></tr>
+    <tr><td>Poste Italiane</td><td>File (fattura di dettaglio)</td><td>Ottobre 2026</td><td class="num">1.288</td><td class="num">1.280</td><td class="num">3</td><td class="num">5</td><td><span class="pill ok">Completo</span></td></tr>
+    <tr><td>Corriere esempio 3</td><td>File</td><td>Novembre 2026</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">305</td><td><span class="pill bad">File da caricare</span></td></tr></tbody></table></div>
+  <p class="note">L'abbinamento usa il tracking del corriere; le righe "solo dal corriere" (spedizioni non passate dalla piattaforma) e "solo dalla piattaforma" (non ancora fatturate) diventano eccezioni.</p>
+</section>
+
+<!-- 6. ECCEZIONI -->
+<section class="screen" id="s6">
+  <span class="who">Roberto · Finance</span>
+  <div class="page-head"><div><h1>Eccezioni</h1><p>Differenze tra quanto dichiarato dal cliente e quanto rilevato e fatturato dal corriere. 143 aperte · € 612 di differenza.</p></div>
+    <div class="row"><button class="btn secondary">Applica le regole ora</button></div></div>
+  <div class="card mb"><div class="filters"><div class="field"><label>Tipo</label><select><option>Tutte</option><option>Peso/volume diverso</option><option>Solo dal corriere</option><option>Senza riscontro</option><option>Supplemento non previsto</option></select></div><div class="field"><label>Cliente</label><select><option>Tutti</option></select></div><div class="field"><label>Corriere</label><select><option>Tutti</option></select></div></div></div>
+  <div class="boxt"><div class="tablewrap"><table class="t"><thead><tr><th><input type="checkbox"></th><th>Spedizione</th><th>Cliente · commessa</th><th>Tipo</th><th class="num">Dichiarato</th><th class="num">Rilevato</th><th class="num">Costo atteso → fatturato</th><th class="num">Al cliente se riaddebitata</th><th></th></tr></thead><tbody>
+    <tr><td><input type="checkbox"></td><td>DR-884121<small>SDA 7730091246 · 14/11</small></td><td>Cliente esempio 1<small>RL-2026-004/A</small></td><td>Peso diverso</td><td class="num">2,0 kg</td><td class="num diff">6,8 kg</td><td class="num">€ 4,20 → <span class="diff">€ 6,30</span></td><td class="num plus">+ € 2,50</td><td><button class="btn secondary sm" data-open="m4">Gestisci</button></td></tr>
+    <tr><td><input type="checkbox"></td><td>DR-884410<small>SDA 7730092001 · 15/11</small></td><td>Cliente esempio 2<small>RL-2026-006</small></td><td>Volume diverso</td><td class="num">30×20×10</td><td class="num diff">45×35×30</td><td class="num">€ 4,90 → <span class="diff">€ 8,60</span></td><td class="num plus">+ € 4,30</td><td><button class="btn secondary sm" data-open="m4">Gestisci</button></td></tr>
+    <tr><td><input type="checkbox"></td><td>— <small>PI 3UW1049931 · 18/10</small></td><td>?<small>da attribuire</small></td><td>Solo dal corriere</td><td class="num">—</td><td class="num">3,1 kg</td><td class="num">— → <span class="diff">€ 4,90</span></td><td class="num">—</td><td><button class="btn secondary sm">Attribuisci</button></td></tr>
+  </tbody></table></div></div>
+  <div class="row"><button class="btn secondary">Approva selezionate (assorbe Reweke)</button><button class="btn secondary">Riaddebita selezionate al cliente</button><button class="btn secondary">Contesta al corriere</button></div>
+</section>
+
+<!-- 7. REGOLE -->
+<section class="screen" id="s7">
+  <span class="who">Roberto · Finance (con Riccardo)</span>
+  <div class="page-head"><div><h1>Regole automatiche</h1><p>Ogni notte le eccezioni che rispettano una regola si chiudono da sole, con la regola registrata. Le soglie qui sotto sono esempi da decidere.</p></div><button class="btn" data-open="m5">+ Aggiungi regola</button></div>
+  <div class="rule"><div><b>1 · Piccole differenze: approvate</b><div class="small">Se la differenza di costo è ≤ € 0,30 per spedizione → approva, la assorbe Reweke · tutti i clienti e corrieri</div></div><div><span class="pill ok">Attiva</span><div class="small">812 chiuse a novembre</div></div></div>
+  <div class="rule"><div><b>2 · Peso rilevato superiore: riaddebito</b><div class="small">Se il peso rilevato supera il dichiarato di oltre 0,5 kg → riaddebita al cliente secondo il listino della commessa · RL-2026-004 (tutte le sottocommesse)</div></div><div><span class="pill ok">Attiva</span><div class="small">96 riaddebiti · € 241</div></div></div>
+  <div class="rule"><div><b>3 · Volumetrico: riaddebito</b><div class="small">Se il peso volumetrico rilevato fa cambiare scaglione → riaddebita la differenza di scaglione · tutti i clienti</div></div><div><span class="pill ok">Attiva</span><div class="small">41 riaddebiti · € 118</div></div></div>
+  <div class="rule"><div><b>4 · Supplemento carburante del mese</b><div class="small">Se il corriere applica il supplemento carburante comunicato → approva e ripartisci nel prospetto del mese</div></div><div><span class="pill warn">In prova</span><div class="small">anteprima: 3.105 righe</div></div></div>
+  <p class="note">Da un'eccezione si può creare una regola con "Crea regola da questa": la regola mostra prima un'anteprima di quante eccezioni del mese chiuderebbe.</p>
+</section>
+
+<!-- 8. CHIUSURA MESE -->
+<section class="screen" id="s8">
+  <span class="who">Roberto · Finance</span>
+  <div class="page-head"><div><h1>Chiusura di ottobre 2026</h1><p>Prospetto delle fatture da emettere ai clienti e dei pagamenti ai corrieri. Ogni importo si apre fino alla singola spedizione.</p></div>
+    <div class="row"><button class="btn secondary">Esporta Excel</button><button class="btn">Chiudi il mese</button></div></div>
+  <div class="steps"><span class="done">Spedizioni lette</span><span class="done">Riscontri completi</span><span class="cur">Eccezioni: 4 aperte</span><span>Prospetto</span><span>Mese chiuso</span></div>
+  <div class="two">
+    <div class="card"><h3>Fatture da emettere ai clienti</h3><div class="tablewrap"><table class="t"><thead><tr><th>Cliente · commessa</th><th class="num">Spedizioni</th><th class="num">Listino</th><th class="num">Riaddebiti</th><th class="num">Totale</th></tr></thead><tbody>
+      <tr class="click"><td>Cliente esempio 1 (rivenditore)<small>RL-2026-004</small></td><td class="num">3.601</td><td class="num">€ 21.880</td><td class="num">€ 312</td><td class="num"><b>€ 22.192</b></td></tr>
+      <tr class="sub"><td>Rivendita A</td><td class="num">2.105</td><td class="num">€ 12.640</td><td class="num">€ 201</td><td class="num">€ 12.841</td></tr>
+      <tr class="sub"><td>Rivendita B</td><td class="num">1.020</td><td class="num">€ 6.590</td><td class="num">€ 88</td><td class="num">€ 6.678</td></tr>
+      <tr class="sub"><td>Rivendita C</td><td class="num">476</td><td class="num">€ 2.650</td><td class="num">€ 23</td><td class="num">€ 2.673</td></tr>
+      <tr class="click"><td>Cliente esempio 2<small>RL-2026-006</small></td><td class="num">540</td><td class="num">€ 4.010</td><td class="num">€ 55</td><td class="num"><b>€ 4.065</b></td></tr>
+      <tr class="tot"><td>Totale</td><td class="num">4.141</td><td class="num">€ 25.890</td><td class="num">€ 367</td><td class="num">€ 26.257</td></tr></tbody></table></div>
+      <p class="note">Una fattura per cliente diretto; le sottocommesse sono il dettaglio. Le fatture si emettono nella contabilità (da decidere se passare il prospetto in automatico).</p></div>
+    <div class="card"><h3>Pagamenti ai corrieri</h3><div class="tablewrap"><table class="t"><thead><tr><th>Corriere</th><th class="num">Fatturato</th><th class="num">Atteso</th><th class="num">Contestato</th><th class="num">Da pagare</th></tr></thead><tbody>
+      <tr><td>SDA</td><td class="num">€ 14.980</td><td class="num">€ 14.620</td><td class="num">€ 42</td><td class="num"><b>€ 14.938</b></td></tr>
+      <tr><td>Poste Italiane</td><td class="num">€ 6.405</td><td class="num">€ 6.370</td><td class="num">€ 0</td><td class="num"><b>€ 6.405</b></td></tr>
+      <tr><td>Piattaforma spedizioni</td><td class="num">€ 621</td><td class="num">€ 621</td><td class="num">€ 0</td><td class="num"><b>€ 621</b></td></tr>
+      <tr class="tot"><td>Totale</td><td class="num">€ 22.006</td><td class="num"></td><td class="num">€ 42</td><td class="num">€ 21.964</td></tr></tbody></table></div>
+      <p class="note">Margine del mese: € 4.293 (16,4%) dopo riaddebiti e differenze assorbite.</p></div>
+  </div>
+</section>
+
+<!-- 9. IMPOSTAZIONI -->
+<section class="screen" id="s9">
+  <span class="who">Admin</span>
+  <div class="page-head"><div><h1>Impostazioni</h1></div></div>
+  <div class="two">
+    <div class="card"><h3>Piattaforma spedizioni</h3><div class="field"><label>Indirizzo API</label><input value="https://…"></div><div class="field mt"><label>Chiave API</label><input value="••••••••••"></div>
+      <div class="field mt"><label>Lettura notturna</label><select><option>Ogni notte alle 02:00 (spedizioni del giorno prima)</option></select></div><div class="row mt"><button class="btn secondary">Prova il collegamento</button><span class="pill ok">Ultima lettura: oggi 02:04 · 162 spedizioni</span></div></div>
+    <div class="card"><h3>Corrieri</h3><div class="boxt"><table class="t"><thead><tr><th>Corriere</th><th>Riscontro</th><th></th></tr></thead><tbody>
+      <tr><td>SDA</td><td><span class="pill ok">API</span></td><td><button class="btn ghost sm">Configura</button></td></tr>
+      <tr><td>Poste Italiane</td><td><span class="pill info">File mensile (formato salvato)</span></td><td><button class="btn ghost sm">Configura</button></td></tr>
+      <tr><td>Corriere esempio 3</td><td><span class="pill info">File</span></td><td><button class="btn ghost sm">Configura</button></td></tr></tbody></table></div>
+      <div class="field"><label>Conservazione delle spedizioni</label><select><option>10 anni (da confermare con Roberto)</option></select></div></div>
+  </div>
+</section>
+</div>
+
+<!-- MODALI -->
+<div class="modal-bg" id="m1"><div class="modal"><h2>Aggiungi commessa</h2>
+  <div class="field"><label>Cliente (dal CRM)</label><input placeholder="Scrivi il nome del cliente…"><span class="hint">Se non c'è, va creato prima nel CRM.</span></div>
+  <div class="grid3"><div class="field"><label>Valida dal</label><input value="01/12/2026"></div><div class="field"><label>Fino al</label><input value="30/11/2027"></div><div class="field"><label>Volume previsto / mese</label><input value="500"></div></div>
+  <div class="field"><label>Listino di partenza</label><select><option>Copia da una commessa esistente</option><option>Vuoto</option></select></div>
+  <div class="row end"><button class="btn secondary" data-close>Annulla</button><button class="btn" data-close>Crea</button></div></div></div>
+<div class="modal-bg" id="m2"><div class="modal"><h2>Aggiungi sottocommessa</h2>
+  <div class="grid3"><div class="field"><label>Nome commerciale</label><input value="Rivendita D"></div><div class="field"><label>Codice sull'etichetta</label><input value="IS-D"></div><div class="field"><label>Listino</label><select><option>Eredita il base</option><option>Proprio</option></select></div></div>
+  <p class="note">Nessuna anagrafica del sottocliente: serve solo per attribuire le spedizioni e confrontare i prezzi. Si fattura sempre al cliente diretto.</p>
+  <div class="row end"><button class="btn secondary" data-close>Annulla</button><button class="btn" data-close>Crea</button></div></div></div>
+<div class="modal-bg" id="m3"><div class="modal"><h2>Carica file del corriere</h2>
+  <div class="grid3"><div class="field"><label>Corriere</label><select><option>Poste Italiane</option></select></div><div class="field"><label>Mese</label><select><option>Novembre 2026</option></select></div><div class="field"><label>File</label><button class="btn secondary">Scegli il file</button></div></div>
+  <p class="note">Il formato delle colonne si imposta una volta per corriere; dopo il caricamento si vede un'anteprima dell'abbinamento prima di confermare.</p>
+  <div class="row end"><button class="btn secondary" data-close>Annulla</button><button class="btn" data-close>Carica e abbina</button></div></div></div>
+<div class="modal-bg" id="m4"><div class="modal"><h2>Eccezione DR-884121</h2>
+  <p>Dichiarato 2,0 kg (scaglione 0–3, € 4,20) · rilevato da SDA 6,8 kg (scaglione 5–10, € 6,30). Al cliente, se riaddebitata: € 7,90 invece di € 5,40.</p>
+  <div class="field"><label>Decisione</label><select><option>Riaddebita al cliente (+ € 2,50)</option><option>Approva: la assorbe Reweke (− € 2,10)</option><option>Contesta al corriere</option></select></div>
+  <div class="field"><label>Nota</label><textarea rows="2"></textarea></div>
+  <label class="check"><input type="checkbox" checked> Crea una regola per i casi simili (anteprima: 37 eccezioni di novembre)</label>
+  <div class="row end"><button class="btn secondary" data-close>Annulla</button><button class="btn" data-close>Conferma</button></div></div></div>
+<div class="modal-bg" id="m5"><div class="modal"><h2>Aggiungi regola</h2>
+  <div class="grid3"><div class="field"><label>Se</label><select><option>Differenza di costo</option><option>Differenza di peso</option><option>Cambio di scaglione</option><option>Supplemento</option></select></div><div class="field"><label>è</label><select><option>≤</option><option>&gt;</option></select></div><div class="field"><label>Valore</label><input value="0,30 €"></div></div>
+  <div class="grid3"><div class="field"><label>Allora</label><select><option>Approva (assorbe Reweke)</option><option>Riaddebita al cliente</option><option>Contesta al corriere</option></select></div><div class="field"><label>Clienti / commesse</label><select><option>Tutti</option></select></div><div class="field"><label>Corrieri</label><select><option>Tutti</option></select></div></div>
+  <div class="notice info"><div>Anteprima: chiuderebbe 812 eccezioni di novembre per € 156.</div></div>
+  <div class="row end"><button class="btn secondary" data-close>Annulla</button><button class="btn" data-close>Salva in prova</button></div></div></div>
+
+<script>
+  const show = (id) => { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); };
+  const modal = (id, on) => document.getElementById(id).classList.toggle('on', on);
+  document.querySelectorAll('.proto-bar button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.proto-bar button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.modal-bg').forEach((m) => m.classList.remove('on')); show(b.dataset.s); }));
+  document.querySelectorAll('.wrap [data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(a.dataset.go); }));
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => modal(b.dataset.open, true)));
+  document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('.modal-bg').classList.remove('on')));
+</script>
+</body>
+</html>
